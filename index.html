@@ -882,6 +882,7 @@ document.addEventListener('keydown', e => {
 // ── BRAND TAP / LONG-PRESS (admin access) ────────────────
 let _brandTaps = 0, _brandTapTimer = null;
 let _longPressTimer = null;
+let _longPressFired = false;
 
 const _brandEl = document.getElementById('brandTap');
 
@@ -893,18 +894,26 @@ _brandEl.addEventListener('click', () => {
   _brandTapTimer = setTimeout(() => { _brandTaps = 0; }, 1500);
 });
 
-// Mobile: 3-second long press
+// Mobile: 1.5-second long press OR 5 rapid taps
 _brandEl.addEventListener('touchstart', (e) => {
   e.preventDefault();
+  _longPressFired = false;
   _longPressTimer = setTimeout(() => {
+    _longPressFired = true;
     _longPressTimer = null;
     openAdmin();
-  }, 3000);
+  }, 1500);
 }, { passive: false });
 
 _brandEl.addEventListener('touchend', () => {
   clearTimeout(_longPressTimer);
   _longPressTimer = null;
+  if (_longPressFired) { _longPressFired = false; return; } // already opened
+  // Count rapid taps on mobile (same logic as click)
+  _brandTaps++;
+  clearTimeout(_brandTapTimer);
+  if (_brandTaps >= 5) { _brandTaps = 0; openAdmin(); return; }
+  _brandTapTimer = setTimeout(() => { _brandTaps = 0; }, 1500);
 });
 
 _brandEl.addEventListener('touchmove', () => {
